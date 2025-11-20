@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Нажми «Начать»</title>
+<style>
+  :root{
+    --bg:#0f1724;
+    --accent:#6ee7b7;
+    --card:#0b1220;
+    --glass: rgba(255,255,255,0.06);
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg, #071428 0%, #0b1a2b 100%);
+    color:#e6eef8;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  .wrap{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+    box-sizing:border-box;
+  }
+
+  /* Card */
+  .card{
+    width:100%;
+    max-width:760px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border-radius:20px;
+    padding:48px;
+    box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+    text-align:center;
+    backdrop-filter: blur(6px);
+  }
+
+  h1{
+    margin:0 0 12px 0;
+    font-size:28px;
+    letter-spacing:-0.4px;
+  }
+  p.lead{
+    margin:0 0 28px 0;
+    color: #bcd3ea;
+  }
+
+  /* Button */
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:16px 26px;
+    border-radius:12px;
+    cursor:pointer;
+    user-select:none;
+    font-weight:600;
+    border:0;
+    transform:translateZ(0);
+    transition: transform .14s cubic-bezier(.2,.9,.3,1), box-shadow .14s;
+    background: linear-gradient(90deg, #22c1c3 0%, #6ee7b7 100%);
+    color:#022026;
+    box-shadow: 0 8px 22px rgba(34,193,195,0.14), inset 0 -2px 0 rgba(0,0,0,0.12);
+  }
+  .btn:active{ transform: translateY(2px) scale(.997); }
+  .btn:focus{ outline: 3px solid rgba(110,231,183,0.16); }
+
+  /* Image area (hidden initially) */
+  .stage{
+    margin-top:28px;
+    width:100%;
+    height:420px;
+    border-radius:12px;
+    overflow:hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.18));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+
+  .hint{
+    position:absolute;
+    left:12px;
+    top:12px;
+    background:var(--glass);
+    padding:8px 10px;
+    border-radius:8px;
+    font-size:13px;
+    color:#dbeeff;
+    box-shadow: 0 4px 14px rgba(4,9,20,0.45);
+  }
+
+  .photo{
+    max-width:100%;
+    max-height:100%;
+    opacity:0;
+    transform: scale(0.98);
+    transition: opacity .6s ease, transform .6s cubic-bezier(.2,.9,.3,1);
+    object-fit:cover;
+  }
+  .photo.visible{
+    opacity:1;
+    transform: scale(1);
+  }
+
+  /* Small footer note */
+  .foot{
+    margin-top:18px;
+    font-size:13px;
+    color:#9fb6d6;
+  }
+
+  /* Responsive */
+  @media (max-width:640px){
+    .card{ padding:24px; border-radius:14px; }
+    .stage{ height:300px; }
+    h1{ font-size:20px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-labelledby="title">
+      <h1 id="title">Готовы?</h1>
+      <p class="lead">Нажми кнопку «Начать», чтобы увидеть изображение.</p>
+
+      <button class="btn" id="startBtn" aria-label="Начать">
+        <!-- simple icon -->
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 3v18l15-9L5 3z" fill="rgba(2,32,36,0.9)"/>
+        </svg>
+        Начать
+      </button>
+
+      <div class="stage" id="stage" aria-live="polite">
+        <div class="hint" id="hint">Картинка появится здесь</div>
+        <!-- Сохрани изображение рядом с index.html как gorilla.jpg -->
+        <img src="gorilla.jpg" alt="Изображение" id="photo" class="photo" />
+      </div>
+
+      <div class="foot">Клик по изображению — чтобы вернуться</div>
+    </div>
+  </div>
+
+<script>
+  const btn = document.getElementById('startBtn');
+  const photo = document.getElementById('photo');
+  const hint = document.getElementById('hint');
+
+  // При клике показываем картинку
+  btn.addEventListener('click', () => {
+    // небольшая анимация кнопки
+    btn.disabled = true;
+    btn.style.opacity = '0.9';
+    // Скрываем подсказку
+    hint.style.opacity = '0';
+    hint.style.transform = 'translateY(-6px)';
+    // Показываем фото
+    // Немного задержки, чтобы было плавно
+    setTimeout(() => {
+      photo.classList.add('visible');
+    }, 120);
+  });
+
+  // Клик по фото — прячет картинку и восстанавливает кнопку
+  photo.addEventListener('click', () => {
+    photo.classList.remove('visible');
+    hint.style.opacity = '1';
+    hint.style.transform = 'translateY(0)';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  });
+
+  // Если картинка не загружена — заменим подсказку
+  photo.addEventListener('error', () => {
+    hint.textContent = 'Не удалось загрузить gorilla.jpg. Помести файл рядом с index.html';
+  });
+</script>
+</body>
+</html>
